@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deepfake Meeting Guard</title>
+  <meta name="description" content="Upload your video to detect potential deepfake manipulations with AI-powered analysis">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+        </svg>
+      </div>
+      <h1>Deepfake Meeting Guard</h1>
+    </header>
+    <p class="subtitle">Upload your video to detect potential deepfake manipulations with AI-powered analysis</p>
+
+    <div class="card">
+      <!-- Upload Zone -->
+      <div id="uploadZone" class="upload-zone">
+        <input type="file" id="fileInput" accept="video/mp4,.mp4" hidden>
+        <div class="upload-content">
+          <div class="upload-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <p class="upload-text">Drag & drop your video here</p>
+          <p class="upload-subtext">or click to browse • MP4 files only</p>
+        </div>
+      </div>
+
+      <!-- Selected File Display -->
+      <div id="fileDisplay" class="file-display hidden">
+        <div class="file-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
+            <rect x="2" y="6" width="14" height="12" rx="2"/>
+          </svg>
+        </div>
+        <div class="file-info">
+          <p id="fileName" class="file-name"></p>
+          <p id="fileSize" class="file-size"></p>
+        </div>
+        <button id="clearBtn" class="clear-btn" aria-label="Remove file">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Error Message -->
+      <p id="errorMessage" class="error-message hidden"></p>
+
+      <!-- Analyze Button -->
+      <button id="analyzeBtn" class="analyze-btn hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="6 3 20 12 6 21 6 3"/>
+        </svg>
+        Analyze Video
+      </button>
+
+      <!-- Progress Bar -->
+      <div id="progressSection" class="progress-section hidden">
+        <div class="progress-header">
+          <span id="progressText" class="progress-text">Uploading video...</span>
+          <span id="progressPercent" class="progress-percent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill"></div>
+          <div id="progressShimmer" class="progress-shimmer"></div>
+        </div>
+      </div>
+
+      <!-- Connection Error -->
+      <div id="connectionError" class="connection-error hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <div>
+          <p class="error-title">Connection Error</p>
+          <p id="connectionErrorText" class="error-text"></p>
+        </div>
+      </div>
+
+      <!-- Verdict Display -->
+      <div id="verdictSection" class="verdict-section hidden">
+        <div id="verdictIcon" class="verdict-icon"></div>
+        <div class="verdict-content">
+          <h3 id="verdictText" class="verdict-text"></h3>
+          <p id="verdictSubtext" class="verdict-subtext"></p>
+          
+          <div class="confidence-section">
+            <div class="confidence-header">
+              <span>Confidence Score</span>
+              <span id="confidencePercent" class="confidence-percent"></span>
+            </div>
+            <div class="confidence-bar">
+              <div id="confidenceFill" class="confidence-fill"></div>
+            </div>
+          </div>
+
+          <div id="warningBox" class="warning-box hidden">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>
+              <path d="M12 9v4"/>
+              <path d="M12 17h.01"/>
+            </svg>
+            <p>This video shows signs of manipulation. Exercise caution when using this content.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reset Button -->
+      <button id="resetBtn" class="reset-btn hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        Analyze Another Video
+      </button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
