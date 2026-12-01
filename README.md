@@ -113,3 +113,10 @@ curl -F "file=@/path/to/video.mp4" http://127.0.0.1:8000/analyze
 
 If you have questions about the implementation or want recommendations to integrate a trained detector, open an issue or reach out via the repository contact details.
 
+---
+
+## ❤️ Support My Work
+
+If you find this project useful, consider supporting its development.
+
+[![Donate with Razorpay](https://img.shields.io/badge/Donate-Razorpay-blue?style=for-the-badge&logo=razorpay)](https://razorpay.me/@omkarreddy)
